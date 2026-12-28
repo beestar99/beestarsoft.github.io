@@ -1,0 +1,182 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>小吉他手 Guitar Sprouts</title>
+<meta name="claude:search" content="A bilingual Chinese and English beginner guitar page for singing children's songs. Learners tap chords to see finger positions and hear them, then play along with animated strumming and lyrics.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap');
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#d9f1ff;--card:#fff;--ink:#1d2b53;--sun:#ffc93c;--red:#e8455a;--leaf:#12856c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111c38;--card:#1d2b53;--ink:#f2f6ff;--red:#ff7b8a;--leaf:#4fd9b8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111c38;--card:#1d2b53;--ink:#f2f6ff;--red:#ff7b8a;--leaf:#4fd9b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Baloo 2',system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:12px}h1{margin:4px 0;font-size:2rem;line-height:1.2}h2{font-size:1.2rem;margin:18px 0 6px}
+section{background:var(--card);border-radius:24px;padding:14px;margin:10px 0;border:3px solid var(--ink)}
+button,select,textarea,input[type=number],#nm{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:6px 12px}
+button{cursor:pointer}button.on{background:var(--sun);color:#1d2b53}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+svg{display:block;width:100%;max-width:270px;margin:auto}#now{text-align:center;font-size:1.5rem;font-weight:800;min-height:2.3em}
+#strum span{width:34px;text-align:center;font-size:1.8rem;border-radius:10px}#strum .on{background:var(--sun);color:#1d2b53}
+.bar{display:inline-block;margin:3px;padding:2px 8px;border-radius:10px;border:1px solid}.bar b{display:block;color:var(--red)}.bar.on{background:var(--sun);color:#1d2b53}.bar.on b{color:#1d2b53}textarea{width:100%}
+</style></head><body><main>
+<h1>🎸 小吉他手 Guitar Sprouts</h1>
+<div>先学和弦，再边弹边唱。Learn a chord, then sing along.</div>
+<section>
+<div id="now">点一个和弦 Tap a chord</div>
+<svg id="neck" viewBox="0 0 300 310" role="img" aria-label="和弦指法图 chord diagram"></svg>
+<div id="tip" style="text-align:center"></div>
+<div id="strum" class="row" aria-hidden="true"></div>
+<div id="chords" class="row"></div>
+<div class="row" style="margin-top:6px"><button id="slow">逐弦听 String by string</button></div>
+</section>
+<section>
+<h2 style="margin-top:0">歌曲 Songs（从易到难 easy → harder）</h2>
+<select id="song" style="width:100%"></select>
+<div class="row" style="margin:8px 0"><button id="play" class="on">▶ 开始 Play</button><select id="mode" aria-label="示范内容 demo"><option value="b">旋律+伴奏 Melody + chords</option><option value="m">只听旋律 Melody only</option><option value="c">只弹伴奏 Chords only</option><option value="s">指弹独奏 Fingerstyle solo</option></select><button id="note">🔔 起音 First note</button>
+<select id="pat"><option value="0">简单扫弦 Easy</option><option value="1">进阶节奏 Groovy</option><option value="2">分解和弦 Arpeggio</option></select></div>
+<label class="row">速度 Speed <input id="bpm" type="range" min="50" max="130" value="72"><input id="bv" type="number" min="50" max="130" value="72" style="width:5em" aria-label="速度数字 speed number"></label>
+<label class="row">旋律音量 Melody <input id="vm" type="range" min="0" max="150" value="100"></label><label class="row">伴奏音量 Chords <input id="vc" type="range" min="0" max="150" value="70"></label>
+<div id="tab"></div><div id="mel" style="text-align:center;font-size:1.3rem;min-height:1.6em;color:var(--leaf)"></div><div id="sheet"></div>
+</section>
+<section><h2 style="margin-top:0">我的歌 My song</h2>
+<div>每小节一段，写成“和弦:歌词”，用 / 分开，每小节4拍。One bar each as chord:words, split by /. 4 beats per bar.</div>
+<div class="row" style="justify-content:flex-start"><select id="slot" aria-label="第几首 slot"></select><input id="nm" maxlength="30" aria-label="歌名 song name" placeholder="歌名 Song name"></div>
+<textarea id="mine" rows="3" placeholder="C:第一小节歌词 / G7:第二小节歌词"></textarea>
+<button id="add">保存并选中 Save and select</button> <button id="del">🗑 删除 Delete</button> <span id="msg"></span></section>
+<section><h2 style="margin-top:0">调音器 Tuner</h2>
+<div>弹琴前先调音。点弦听标准音，再开麦克风，只拨那一根弦。Tune first: pick a string, then pluck only that one.</div>
+<div id="strs" class="row"></div><div class="row" style="margin-top:8px"><button id="mic">🎤 开麦克风 Use microphone</button></div>
+<label class="row">收到的声音 Mic level <meter id="lvl" min="0" max="100" value="0" style="flex:1;height:18px"></meter></label><div id="dev" style="font-size:.85rem;text-align:center"></div>
+<div>偏差 Pitch (−50 ↔ +50)</div><meter id="needle" min="-50" max="50" value="0" style="width:100%;height:28px" aria-label="音分偏差 cents"></meter>
+<div id="read" style="text-align:center;font-size:1.3rem" aria-live="polite">左低右高，中间为准 Middle is in tune</div></section>
+<section><h2 style="margin-top:0">节拍器 Metronome</h2>
+<div id="dots" style="text-align:center;font-size:2rem;color:var(--red)">● ○ ○ ○</div>
+<label class="row">速度 BPM <input id="mb" type="range" min="40" max="200" value="80"><input id="mv" type="number" min="40" max="200" value="80" style="width:5em" aria-label="节拍数字 BPM number"></label>
+<div class="row"><select id="mn" aria-label="拍号 beats"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option></select><button id="met">▶ 节拍器 Start</button></div></section>
+<h2>七天小路线 7-day path</h2>
+<div>1–2天 C、G7，弹《两只老虎》《Mary》。<br>Days 1–2: C and G7.<br>3–4天 加 F，弹《小星星》旋律的 Twinkle。<br>Days 3–4: add F.<br>5–7天 加 G、D7、Am、Em，挑战《送别》《Jingle Bells》。<br>Days 5–7: more chords. 每天10分钟 10 minutes a day.</div>
+</main><script>
+const $=i=>document.getElementById(i);
+const CH={C:['x32010','032010'],G7:['320001','320001'],G:['320003','210003'],F:['xx3211','003211'],D7:['xx0212','000213'],Am:['x02210','002310'],Em:['022000','023000'],D:['xx0232','000132'],A:['x02220','001230']};
+const OPEN=[40,45,50,55,59,64];
+// name, beats, first note, bars: chords per beat : words
+const S=[
+['两只老虎 Two Tigers',4,60,'C:两只老虎/C:两只老虎/C:跑得快/C:跑得快/C:一只没有眼睛/C:一只没有尾巴/C G7 C C:真奇怪/C G7 C C:真奇怪'],
+['Row, Row, Row Your Boat 划船歌',2,60,'C:Row, row,/C:row your boat,/C:Gently down the/C:stream./C:Merrily, merrily,/C:merrily, merrily,/G7:Life is but a/C:dream.'],
+['Mary Had a Little Lamb 玛丽的小羊',4,64,'C:Mary had a/C:little lamb,/G7:little lamb,/C:little lamb,/C:Mary had a/C:little lamb, its/G7:fleece was white as/C:snow.'],
+['London Bridge 伦敦桥',4,67,'C:London Bridge is/C:falling down,/G7:falling down,/C:falling down./C:London Bridge is/C:falling down,/G7:my fair/C:lady.'],
+['欢乐颂 Joyful, Joyful (Ode to Joy)',4,64,'C:Joyful, joyful,/G7:we adore Thee,/C:God of glory,/C C G G:Lord of love;/C:Hearts unfold like/G7:flowers before Thee,/C:opening to the/G7 G7 C C:sun above.'],
+['Skip to My Lou 跳到我的露',4,64,'C:Lou, Lou,/C:skip to my Lou,/G7:Lou, Lou,/G7:skip to my Lou,/C:Lou, Lou,/C:skip to my Lou,/G7:Skip to my Lou, my/C:darling.'],
+['Twinkle Twinkle 一闪小星',4,60,'C:Twinkle, twinkle,/F F C C:little star,/F F C C:How I wonder/G7 G7 C C:what you are!/C C F F:Up above the/C C G7 G7:world so high,/C C F F:Like a diamond/C C G7 G7:in the sky./C:Twinkle, twinkle,/F F C C:little star,/F F C C:How I wonder/G7 G7 C C:what you are!'],
+['This Old Man 老爷爷',4,67,'C:This old man,/C:he played one,/F:he played knick-knack/G7:on my thumb. With a/C:knick-knack paddy-whack,/C:give a dog a bone,/G7:This old man came/C:rolling home.'],
+['Happy Birthday 生日快乐（弱起 pickup: Happy）',3,67,'C:birthday to/G7:you, Happy/G7:birthday to/C:you, Happy/C:birthday, dear/F:friend, Happy/C C G7:birthday to/C:you!'],
+['Clementine 克莱门汀（弱起 pickup: In a）',3,60,'C:cavern, in a/C:canyon, exca-/C:vating for a/G7:mine, Dwelt a/G7:miner, forty-/C:niner, And his/G7:daughter, Clemen-/C:tine.'],
+['Old MacDonald 老麦克唐纳',4,67,'G:Old MacDonald/C C G G:had a farm,/G G D7 D7:E-I-E-I-/G:O! And/G:on his farm he/C C G G:had a cow,/G G D7 D7:E-I-E-I-/G:O!'],
+['Jingle Bells 铃儿响叮当（副歌 chorus）',4,64,'C:Jingle bells,/C:jingle bells,/C:jingle all the/C:way!/F:Oh, what fun it/C:is to ride in a/D7:one-horse open/G7:sleigh, hey!/C:Jingle bells,/C:jingle bells,/C:jingle all the/C:way!/F:Oh, what fun it/C:is to ride in a/G7:one-horse open/C:sleigh!'],
+['送别 Farewell（李叔同）',4,67,'C:长亭外，/F F C C:古道边，/C:芳草碧连/G7:天。/C:晚风拂柳/F F C C:笛声残，/G7:夕阳山外/C:山。'],
+['Scarborough Fair 斯卡布罗集市',3,57,'Am:Are you/Am:going/G:to Scarbo-/Am:rough Fair?/C:Parsley,/Am:sage, rose-/D:mary and/Am:thyme./Am:Re-/Am:member/C:me to one/G:who lives there,/Am:She/Am:once was/Am:a true/G:love of/Am:mine.']];
+const M=[
+'|c d e c|c d e c|e f g:2|e f g:2|g:.5 a:.5 g:.5 f:.5 e c|g:.5 a:.5 g:.5 f:.5 e c|c _g c:2|c _g c:2',
+'|c c|c:2/3 d:1/3 e|e:2/3 d:1/3 e:2/3 f:1/3|g:2|C:1/3 C:1/3 C:1/3 g:1/3 g:1/3 g:1/3|e:1/3 e:1/3 e:1/3 c:1/3 c:1/3 c:1/3|g:2/3 f:1/3 e:2/3 d:1/3|c:2',
+'|e d c d|e e e:2|d d d:2|e g g:2|e d c d|e e e e|d d e d|c:4',
+'|g:1.5 a:.5 g f|e f g:2|d e f:2|e f g:2|g:1.5 a:.5 g f|e f g:2|d:2 g:2|e c:3',
+'|e e f g|g f e d|c c d e|e:1.5 d:.5 d:2|e e f g|g f e d|c c d e|d:1.5 c:.5 c:2',
+'|e e c c|e e e g|d d _b _b|d d d f|e e c c|e e e g|d:.5 e:.5 f e d|c:2 c:2',
+'|c c g g|a a g:2|f f e e|d d c:2|g g f f|e e d:2|g g f f|e e d:2|c c g g|a a g:2|f f e e|d d c:2',
+'|g e g:2|g e g:2|a g f e|d e f e:.5 f:.5|g c c:.5 c:.5 c|c:.5 d:.5 e:.5 f:.5 g:2|g d d f|e d c:2',
+'g:.75 g:.25|a g C|b:2 g:.75 g:.25|a g D|C:2 g:.75 g:.25|G E C|b a F:.75 F:.25|E C D|C:3',
+'c:.75 c:.25|c _g e:.75 e:.25|e c c:.75 e:.25|g g f:.75 e:.25|d:2 d:.75 e:.25|f f e:.75 d:.25|e c c:.75 e:.25|d _g _b:.75 d:.25|c:3',
+'|g g g d|e e d:2|b b a a|g:3 d|g g g d|e e d:2|b b a a|g:4',
+'|e e e:2|e e e:2|e g c:1.5 d:.5|e:4|f f f:1.5 f:.5|f e e e:.5 e:.5|e d d e|d:2 g:2|e e e:2|e e e:2|e g c:1.5 d:.5|e:4|f f f:1.5 f:.5|f e e e:.5 e:.5|g g f d|c:4',
+'|g e:.5 g:.5 C:2|a C g:2|g c:.5 d:.5 e d:.5 c:.5|d:4|g e:.5 g:.5 C:1.5 b:.5|a C g:2|g d:.5 e:.5 f:1.5 _b:.5|c:4',
+'|_a:2 _a|e:2 e|_b:1.5 c:.5 _b|_a:3|r e g|a:2 g|e f# d|e:3|r:2 a|a:2 a|g e e|d c _b|r:2 _a|e:2 d|c:2 _b|_a:2 _g|_a:3'];
+const notesOf=s=>s.split(' ').filter(x=>x).map(x=>{let[p,d='1']=x.split(':'),o=4;if(p[0]=='_'){o=3;p=p[1]}let sh=0;if(p[1]=='#'){sh=1;p=p[0]}if(p!=p.toLowerCase()){o=5;p=p.toLowerCase()}const[a,b=1]=d.split('/');return{m:12*(o+1)+{c:0,d:2,e:4,f:5,g:7,a:9,b:11}[p]+sh,d:a/b,n:p.toUpperCase()+(sh?'#':'')+o}});
+const pos=m=>{let s=5;while(s&&OPEN[s]>m)s--;return[s,m-OPEN[s]]};
+function solo(str,b,n){let at=0;const r=notesOf(str).filter(x=>x.d).map(x=>{const[s,f]=pos(x.m),z={at,s,f,m:x.m};at+=x.d;return z}).filter(z=>z.m);
+for(let i=0;i<n;i+=n==4?2:n){const x=notes(b.c[Math.floor(i*b.c.length/n)])[0];if(!r.some(z=>z.s==x.i&&Math.abs(z.at-i)<.01))r.push({at:i,s:x.i,f:x.m-OPEN[x.i],m:x.m,bass:1})}return r}
+function tab(r,n){let v='<svg viewBox="0 0 300 100" style="max-width:100%" role="img" aria-label="六线谱 TAB">';for(let i=0;i<6;i++){const y=12+(5-i)*15;v+=`<path d="M18 ${y}H296" stroke="currentColor" opacity=".4"/><text x="2" y="${y+4}" font-size="11" fill="currentColor">${'EADGBe'[i]}</text>`}
+r.forEach(z=>v+=`<text x="${32+z.at/n*260}" y="${17+(5-z.s)*15}" font-size="15" font-weight="800" fill="${z.bass?'currentColor':'#e8455a'}">${z.f}</text>`);$('tab').innerHTML=v+'</svg>'}
+function lead(m,t,len){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.015);g.gain.setValueAtTime(.6,t+len*.8);g.gain.linearRampToValueAtTime(0,t+len*.98);o.connect(g).connect(mg);o.start(t);o.stop(t+len)}
+const AB='ABCDE',blank=i=>({n:'我的歌-'+AB[i],t:''});
+let my=[0,1,2,3,4].map(blank);
+try{const s=JSON.parse(localStorage.getItem('mine5'));if(s)my=my.map((b,i)=>s[i]||b);else my[0].t=localStorage.getItem('mine')||''}catch(e){}
+const keep=()=>{try{localStorage.setItem('mine5',JSON.stringify(my));return true}catch(e){return false}};
+function slots(k=0){$('slot').replaceChildren(...my.map((s,i)=>new Option(AB[i]+'：'+s.n+(s.t?'':'（空 empty）'),i)));$('slot').value=k;$('nm').value=my[k].n;$('mine').value=my[k].t}
+let mg,cg,ac,out,ev=[],raf,playing=false,cur='C',amp=[0,0,0,0,0,0];const cache={};
+const hz=m=>440*2**((m-69)/12);
+function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!out){out=ac.createGain();out.gain.value=.35;out.connect(ac.destination);mg=ac.createGain();cg=ac.createGain();mg.connect(out);cg.connect(out);vol()}}
+// Karplus-Strong string; playbackRate corrects pitch exactly
+function vol(){if(mg){mg.gain.value=$('vm').value/100;cg.gain.value=$('vc').value/100}}
+function pluck(m,t,v=1,to=out){const sr=ac.sampleRate,f=hz(m),N=Math.floor(sr/f-.5);
+if(!cache[m]){const b=ac.createBuffer(1,sr*2,sr),d=b.getChannelData(0);for(let i=0;i<=N;i++)d[i]=Math.random()*2-1;for(let i=N+1;i<d.length;i++)d[i]=.498*(d[i-N]+d[i-N-1]);cache[m]=b}
+const s=ac.createBufferSource(),g=ac.createGain();s.buffer=cache[m];s.playbackRate.value=f*(N+.5)/sr;g.gain.value=v;s.connect(g).connect(to);s.start(t)}
+const notes=c=>[...CH[c][0]].map((f,i)=>f=='x'?null:{i,m:OPEN[i]+ +f}).filter(x=>x);
+function strum(c,t,dir,gap=.018){let n=notes(c);if('B123'.includes(dir)){const x=dir=='B'?n[0]:n.find(y=>y.i==6-dir);pluck(x.m,t,.9,cg);ev.push({t,f:()=>amp[x.i]=7});return}if(dir=='U')n=n.slice(-4).reverse();n.forEach((x,k)=>{pluck(x.m,t+k*gap,dir=='U'?.6:1,cg);ev.push({t:t+k*gap,f:()=>amp[x.i]=6})})}
+function draw(c){cur=c;const[fr,fg]=CH[c];let h='';const X=i=>40+i*44;
+for(let k=0;k<5;k++)h+=`<path d="M40 ${50+k*60}H260" stroke="currentColor" stroke-width="${k?2:8}"/>`;
+for(let i=0;i<6;i++){h+=`<path id="s${i}" d="M${X(i)} 50V290" fill="none" stroke="currentColor" stroke-width="${4-i*.5}"/><text x="${X(i)}" y="308" text-anchor="middle" font-size="14" fill="currentColor">${'EADGBE'[i]}</text>`;
+const f=fr[i];if(f=='x'||f=='0')h+=`<text x="${X(i)}" y="34" text-anchor="middle" font-size="24" fill="currentColor">${f=='x'?'×':'○'}</text>`;
+else h+=`<circle cx="${X(i)}" cy="${20+f*60}" r="17" fill="#e8455a"/><text x="${X(i)}" y="${27+f*60}" text-anchor="middle" font-size="20" fill="#fff">${fg[i]}</text>`}
+$('neck').innerHTML=h;$('tip').textContent='数字是手指：1食指 2中指 3无名指。Numbers = fingers: 1 index, 2 middle, 3 ring.';
+[...$('chords').children].forEach(b=>b.classList.toggle('on',b.textContent==c))}
+for(const c in CH){const b=document.createElement('button');b.textContent=c;b.onclick=()=>{stop();audio();draw(c);$('now').textContent=c+' 和弦 chord';strum(c,ac.currentTime+.05,'D');loop()};$('chords').append(b)}
+function loop(){cancelAnimationFrame(raf);const tick=ms=>{const now=ac.currentTime-(ac.outputLatency||0);ev.sort((a,b)=>a.t-b.t);while(ev.length&&ev[0].t<=now)ev.shift().f();
+amp.forEach((a,i)=>{const p=$('s'+i),x=40+i*44;if(p)p.setAttribute('d',`M${x} 50Q${x+a*Math.sin(ms/12)*2} 170 ${x} 290`);amp[i]=a>.1?a*.95:0});
+if(ev.length||amp.some(a=>a))raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+function stop(){if($('mel')){$('mel').textContent='';$('tab').innerHTML=''}playing=false;ev=[];if(out){out.disconnect();out=null}$('play').textContent='▶ 开始 Play';document.querySelectorAll('.on:is(.bar,span)').forEach(e=>e.classList.remove('on'))}
+function list(){const a=[...S];my.forEach(s=>{if(s.t.trim())a.push([s.n,4,60,s.t])});return a}
+function parse(s){return s[3].split('/').map(x=>{const i=x.indexOf(':'),c=x.slice(0,i).trim().split(/\s+/);return{c,w:x.slice(i+1).trim()}}).filter(b=>b.c.every(c=>CH[c]))}
+const song=()=>list()[$('song').value];
+const pattern=()=>{const n=song()[1];if($('pat').value=='2')return{2:'B323',3:'B32123',4:'B3231323'}[n];return($('pat').value=='0'?'D.D.D.D.':n==3?'D.DUDU':'D.DU.UDU').slice(0,n*2)};
+function arrows(){$('strum').innerHTML=[...pattern()].map(x=>`<span>${x=='D'?'↓':x=='U'?'↑':x=='.'?'·':x=='B'?'低':x}</span>`).join('')}
+function show(){stop();arrows();const esc=t=>t.replace(/</g,'&lt;');$('sheet').innerHTML=parse(song()).map(b=>`<span class="bar"><b>${[...new Set(b.c)].join(' ')}</b>${esc(b.w)}</span>`).join('')}
+function fill(){$('song').replaceChildren(...list().map((s,i)=>new Option((i+1)+'. '+s[0],i)))}
+$('play').onclick=()=>{if(playing)return stop();stop();audio();playing=true;$('play').textContent='■ 停止 Stop';
+const s=song(),n=s[1],bars=parse(s),beat=60/$('bpm').value,p=pattern();let t=ac.currentTime+.15;
+draw(bars[0].c[0]);
+for(let i=0;i<n;i++){const at=t+i*beat,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1000;g.gain.setValueAtTime(.3,at);g.gain.exponentialRampToValueAtTime(.001,at+.06);o.connect(g).connect(out);o.start(at);o.stop(at+.07);ev.push({t:at,f:()=>$('now').textContent='预备 Ready… '+(i+1)})}
+t+=n*beat;
+const mode=$('mode').value=='s'&&+$('song').value>=M.length?'b':$('mode').value,tune=+$('song').value<M.length?M[$('song').value].split('|'):null;
+const say=(x,at)=>{if(!x.m)return;if(mode=='s'){const q=pos(x.m);pluck(x.m,at,1.3,mg);ev.push({t:at,f:()=>amp[q[0]]=7})}else lead(x.m,at,x.d*beat);ev.push({t:at,f:()=>$('mel').textContent='♪ '+({C:'do',D:'re',E:'mi',F:'fa',G:'sol',A:'la',B:'ti'})[x.n[0]]+' '+x.n})};
+if(tune&&mode!='c'){const u=notesOf(tune[0]);let at=t-u.reduce((a,x)=>a+x.d,0)*beat;u.forEach(x=>{say(x,at);at+=x.d*beat})}
+bars.forEach((b,j)=>{if(tune&&mode!='c'){let at=t;notesOf(tune[j+1]).forEach(x=>{say(x,at);at+=x.d*beat})}
+[...p].forEach((d,k)=>{const at=t+k*beat/2,c=b.c[Math.floor(k/2*b.c.length/n)];
+ev.push({t:at,f:()=>{if(c!=cur)draw(c);[...$('strum').children].forEach((e,q)=>e.classList.toggle('on',q==k));
+if(!k){[...$('sheet').children].forEach((e,q)=>e.classList.toggle('on',q==j));const nx=bars.slice(j+1).flatMap(x=>x.c).find(x=>x!=c);$('now').textContent=b.w;$('tip').textContent=c+(nx?'　下一个 next: '+nx:'')}
+else $('tip').textContent=c}});if(mode=='s'){if(!k){const bs=solo(tune[j+1],b,n);ev.push({t:at,f:()=>tab(bs,n)});bs.filter(z=>z.bass).forEach(z=>{pluck(z.m,t+z.at*beat,.8,cg);ev.push({t:t+z.at*beat,f:()=>amp[z.s]=6})})}}else if(d!='.'&&mode!='m')strum(c,at,d)});t+=n*beat});
+ev.push({t:t+1,f:()=>{stop();$('now').textContent='🌟 弹得好！Great job!'}});loop()};
+$('slow').onclick=()=>{stop();audio();notes(cur).forEach((x,k)=>{const at=ac.currentTime+.05+k*.5;pluck(x.m,at);ev.push({t:at,f:()=>amp[x.i]=8})});loop()};
+$('note').onclick=()=>{stop();audio();const i=+$('song').value,u=M[i]&&notesOf(M[i].replace(/\|/g,' '));pluck(u?u[0].m:60,ac.currentTime+.05,1.4)};
+$('song').onchange=show;$('pat').onchange=()=>{stop();arrows()};
+$('slot').onchange=()=>{sure=0;$('msg').textContent='';slots(+$('slot').value)};
+$('add').onclick=()=>{const k=+$('slot').value,v=$('mine').value;if(!parse([0,4,0,v]).length){$('msg').textContent='请用 C G7 G F D D7 A Am Em 加冒号。Use these chords with a colon.';return}
+stop();my[k]={n:$('nm').value.trim()||blank(k).n,t:v};const ok=keep();fill();$('song').value=S.length+my.slice(0,k).filter(s=>s.t.trim()).length;show();slots(k);$('msg').textContent=ok?'已保存 Saved':'此浏览器无法保存 Could not save'};
+let sure=0;$('del').onclick=()=>{const k=+$('slot').value;if(!sure){sure=1;$('msg').textContent='再点一次删除本首 Tap again to delete this one';setTimeout(()=>sure=0,4000);return}sure=0;stop();my[k]=blank(k);keep();fill();show();slots(k);$('msg').textContent='已删除 Deleted'};
+$('vm').oninput=$('vc').oninput=vol;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+let want=-1,stream=null,timer;
+['E2','A2','D3','G3','B3','E4'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=(6-i)+'弦 '+n;b.onclick=()=>{stop();audio();want=i;[...$('strs').children].forEach(x=>x.classList.toggle('on',x==b));pluck(OPEN[i],ac.currentTime+.05,1.4)};$('strs').append(b)});
+function yin(d,sr){const W=2048,lo=Math.floor(sr/450),hi=Math.ceil(sr/65),r=[1];let sum=0,rms=0;for(let i=0;i<W;i++)rms+=d[i]*d[i];if(Math.sqrt(rms/W)<.002)return 0;
+for(let T=1;T<=hi+1;T++){let s=0;for(let i=0;i<W;i++){const x=d[i]-d[i+T];s+=x*x}sum+=s;r[T]=s*T/(sum||1)}
+for(let T=lo;T<hi;T++)if(r[T]<.15){while(T<hi&&r[T+1]<r[T])T++;const a=r[T-1],b=r[T],c=r[T+1];return sr/(T+(a-c)/(2*(a-2*b+c)||1))}return 0}
+function micOff(){clearInterval(timer);if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;$('lvl').value=0;$('mic').textContent='🎤 开麦克风 Use microphone'}
+let tc,quiet;
+$('mic').onclick=async()=>{if(stream)return micOff();stop();
+tc=tc||new(window.AudioContext||window.webkitAudioContext)();tc.resume();$('read').textContent='正在请求麦克风… Requesting mic…';
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('read').textContent='麦克风打不开 Mic blocked ('+e.name+')。请允许麦克风后再点一次；仍不行就听标准音调弦。Allow and tap again, or tune by ear.';return}
+const tr=stream.getAudioTracks()[0];tr.applyConstraints({echoCancellation:false,noiseSuppression:false,autoGainControl:true}).catch(()=>{});
+const an=tc.createAnalyser(),z=tc.createGain();an.fftSize=4096;z.gain.value=0;tc.createMediaStreamSource(stream).connect(an);an.connect(z).connect(tc.destination);
+const d=new Float32Array(4096);quiet=0;$('mic').textContent='🔴 关麦克风 Stop mic';$('read').textContent='请拨弦 Pluck a string';
+timer=setInterval(()=>{tc.resume();an.getFloatTimeDomainData(d);let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));$('lvl').value=Math.min(100,Math.sqrt(pk)*100);
+$('dev').textContent='设备 Device: '+(tr.label||'?')+(tr.muted?'（静音 muted）':'')+' · '+tc.state;
+quiet=pk<.001?quiet+1:0;if(quiet>25){$('read').textContent='没有收到声音。请检查系统麦克风权限和输入设备。No sound: check mic permission and input device.';return}
+const f=yin(d,tc.sampleRate);if(!f)return;let w=want;if(w<0)w=OPEN.reduce((a,m,i)=>Math.abs(Math.log(f/hz(m)))<Math.abs(Math.log(f/hz(OPEN[a])))?i:a,0);const c=Math.round(1200*Math.log2(f/hz(OPEN[w])));$('needle').value=Math.max(-50,Math.min(50,c));
+$('read').textContent=(6-w)+'弦 '+f.toFixed(1)+' Hz · '+(Math.abs(c)<=5?'✅ 准了 In tune':c<0?'偏低，拧紧 Too low, tighten':'偏高，放松 Too high, loosen')+' ('+(c>0?'+':'')+c+' cents)'},120)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)micOff()});
+$('play').addEventListener('click',micOff);
+let mc,mt,next,bi;
+function metOff(){clearInterval(mt);mt=0;$('met').textContent='▶ 节拍器 Start'}
+$('met').onclick=()=>{if(mt)return metOff();mc=mc||new(window.AudioContext||window.webkitAudioContext)();mc.resume();next=mc.currentTime+.1;bi=0;$('met').textContent='■ 停止 Stop';
+mt=setInterval(()=>{while(next<mc.currentTime+.15){const n=+$('mn').value,k=bi++%n,o=mc.createOscillator(),g=mc.createGain();o.frequency.value=k?900:1500;g.gain.setValueAtTime(.4,next);g.gain.exponentialRampToValueAtTime(.001,next+.05);o.connect(g).connect(mc.destination);o.start(next);o.stop(next+.06);
+setTimeout(()=>{if(mt)$('dots').textContent=Array.from({length:n},(_,i)=>i==k?'●':'○').join(' ')},(next-mc.currentTime)*1000);next+=60/$('mb').value}},25)};
+function link(r,n,f){$(r).oninput=()=>{$(n).value=$(r).value;f()};$(n).onchange=()=>{const e=$(r);e.value=Math.min(+e.max,Math.max(+e.min,+$(n).value||+e.value));$(n).value=e.value;f()}}
+link('bpm','bv',stop);link('mb','mv',()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)metOff()});
+slots();fill();draw('C');show();
+</script></body></html>
